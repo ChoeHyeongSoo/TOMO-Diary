@@ -46,6 +46,8 @@ UI 라이브러리와 상태 관리 라이브러리는 필요해질 때 사용�
 
 커밋하기 전에 `web/`에서 `npm run lint`와 `npm run build`를 통과시킨다.
 
+PR을 열면 GitHub Actions(`.github/workflows/pr-convention.yml`)가 PR 제목과 커밋 메시지를 아래 커밋 형식으로 검사한다. 열 때 제목이 형식에 맞지 않으면 첫 커밋 메시지로 바꾼다. `gh pr create --fill-first`를 쓰면 처음부터 첫 커밋 메시지가 제목이 된다.
+
 ## 작업 방식
 
 작업은 노션 백로그에서 `[키-번호 | 파트] 작업명`으로 관리한다. 파트는 FE, BE, DB, OPS, 공통.
