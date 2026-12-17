@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-http://localhost:3000 에서 열린다. 지금은 DB 없이 실행된다. DB를 쓰는 기능이 들어오면 `web/.env.example`을 `web/.env.local`로 복사해 값을 채운다.
+http://localhost:3000 에서 열린다. DB를 쓰려면 `web/.env.example`을 `web/.env.local`로 복사해 `DATABASE_URL`을 채운다. 연결은 http://localhost:3000/api/health 에서 확인한다. 연결되면 `{"database":"ok"}`, 안 되면 503을 돌려준다.
 
 | 명령 | 하는 일 |
 | --- | --- |
