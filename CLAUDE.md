@@ -1,0 +1,59 @@
+# 토모다이어리
+
+선택형 질문으로 한 해를 돌아보고, 친구가 본 나와 비교해 보는 연말 다이어리 웹 서비스. 카카오톡으로 받은 링크를 휴대폰에서 여는 것이 주된 사용 방식이라 모바일 우선으로 만든다. 1차 목표는 친구들끼리 써 보는 베타이고, 혼자 개발한다.
+
+스택: Next.js(App Router) · TypeScript · Tailwind CSS · PostgreSQL(Supabase) · Vercel
+
+1차에서는 Next.js가 화면과 서버를 모두 맡는다. 2차에 서버 로직을 Spring Boot로 분리할 계획이다.
+
+## 폴더 구조
+
+```
+web/                   Next.js 앱. npm 명령은 모두 여기서 실행한다
+└── src/
+    ├── app/           화면과 API 주소
+    │   └── api/       요청을 받아 server/services로 넘기기만 한다
+    ├── components/    화면 부품
+    ├── server/        서버 전용 코드
+    │   ├── db/        DB 접근
+    │   └── services/  서버 로직
+    └── data/          질문·태그 세트
+api/                   2차에 Spring Boot가 들어올 자리. 1차에서는 건드리지 않는다
+db/migrations/         테이블 변경 SQL
+docs/                  설계 문서 사본. 원본은 노션에 있다
+```
+
+## 규칙
+
+나중에 서버를 Spring Boot로 옮기고 DB를 이전할 때 고칠 곳을 줄이려는 규칙이다.
+
+1. DB는 `web/src/server` 안에서만 접근한다. 화면 코드나 브라우저에서 Supabase를 직접 부르지 않는다.
+2. `app/api`의 핸들러는 얇게 두고 로직은 전부 `server/services`에 둔다.
+3. 표준 PostgreSQL 기능만 쓴다. Supabase 전용 기능과 Vercel 전용 저장소는 쓰지 않는다.
+4. 테이블 변경은 `db/migrations`에 번호 순서의 SQL 파일(`0002_설명.sql`)로 남긴다. 한번 적용한 파일은 고치지 않는다.
+5. 비밀 값은 저장소에 올리지 않는다. 공개 저장소다. 환경 변수를 추가하면 `web/.env.example`에 이름만 적는다.
+
+`src/server`의 모든 파일은 `import "server-only";`로 시작한다. 클라이언트 코드에서 가져다 쓰면 빌드가 실패한다. 이 줄이 빠졌거나 `server/db`를 바깥에서 가져다 쓰면 린트가 실패한다. 빌드는 린트를 돌리지 않으므로 둘 다 확인한다.
+
+UI 라이브러리와 상태 관리 라이브러리는 필요해질 때 사용자가 정한다. 먼저 추가하지 않는다.
+
+## 화면
+
+- 휴대폰 폭 기준으로 설계한다. 넓은 화면에서는 같은 폭(`max-w-phone`, `globals.css`에서 정의)으로 가운데에 보인다.
+- 문서 언어는 한국어, 서비스 이름은 "토모다이어리"다.
+
+## 확인
+
+커밋하기 전에 `web/`에서 `npm run lint`와 `npm run build`를 통과시킨다.
+
+## 작업 방식
+
+작업은 노션 백로그에서 `[키-번호 | 파트] 작업명`으로 관리한다. 파트는 FE, BE, DB, OPS, 공통.
+
+- 커밋: `[INFRA-001 | OPS] chore: 프로젝트 초기 구조`. 종류는 feat, fix, refactor, style, docs, chore, test. 한 커밋은 한 작업만 담는다.
+- 브랜치: `feat/INFRA-002-be-create-diary`
+- main은 항상 배포 가능한 상태로 둔다. Vercel이 main을 배포한다. main에 직접 커밋하지 않고 브랜치와 PR로 진행한다.
+
+## Next.js
+
+@web/AGENTS.md

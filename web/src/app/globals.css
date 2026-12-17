@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+@theme {
+  /* 화면 폭의 기준. 넓은 화면에서도 이 폭으로 가운데에 보인다. */
+  --container-phone: 27rem;
+}
