@@ -53,6 +53,9 @@ UI 라이브러리와 상태 관리 라이브러리는 필요해질 때 사용�
 - 커밋: `[INFRA-001 | OPS] chore: 프로젝트 초기 구조`. 종류는 feat, fix, refactor, style, docs, chore, test. 한 커밋은 한 작업만 담는다.
 - 브랜치: `feat/INFRA-002-be-create-diary`
 - main은 항상 배포 가능한 상태로 둔다. Vercel이 main을 배포한다. main에 직접 커밋하지 않고 브랜치와 PR로 진행한다.
+- PR: 제목은 커밋과 같은 형식으로 쓰고, 본문은 `.github/pull_request_template.md`를 따른다. 관련 작업에는 노션 Backlog의 작업 번호(`TOMO-##`)를 적는다.
+- 작업에 속하지 않는 변경은 번호 없이 `docs: ...`, `chore: ...`처럼 쓴다.
+- 커밋 메시지와 PR 본문에 AI 작성 흔적(`Co-Authored-By`, `Generated with` 같은 서명이나 링크)을 남기지 않는다.
 
 ## Next.js
 
