@@ -1,5 +1,3 @@
-create extension if not exists pgcrypto;
-
 create table person (
   id          uuid primary key default gen_random_uuid(),
   nickname    text not null check (char_length(nickname) between 1 and 20),
@@ -19,6 +17,7 @@ create table diary (
   expires_at          timestamptz not null default now() + interval '180 days'
 );
 create index diary_expires_at_idx on diary (expires_at);
+create index diary_owner_id_idx on diary (owner_id);
 
 create table retro_answer (
   id           uuid primary key default gen_random_uuid(),
@@ -26,7 +25,7 @@ create table retro_answer (
   question_id  text not null,
   tag_id       text,
   custom_text  text check (custom_text is null or char_length(custom_text) between 1 and 20),
-  note         text check (note is null or char_length(note) <= 40),
+  note         text check (note is null or char_length(note) between 1 and 40),
   updated_at   timestamptz not null default now(),
   unique (diary_id, question_id),
   check ((tag_id is null) <> (custom_text is null))
@@ -37,7 +36,7 @@ create table participation (
   diary_id           uuid not null references diary(id) on delete cascade,
   person_id          uuid not null references person(id) on delete cascade,
   content            text not null check (content in ('retro', 'mbti')),
-  message            text check (message is null or char_length(message) <= 100),
+  message            text check (message is null or char_length(message) between 1 and 100),
   message_hidden_at  timestamptz,
   started_at         timestamptz not null default now(),
   submitted_at       timestamptz,
@@ -46,6 +45,7 @@ create table participation (
   unique (diary_id, person_id, content)
 );
 create index participation_diary_content_idx on participation (diary_id, content);
+create index participation_person_id_idx on participation (person_id);
 
 create table friend_answer (
   id                uuid primary key default gen_random_uuid(),
