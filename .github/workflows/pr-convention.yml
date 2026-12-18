@@ -1,0 +1,68 @@
+name: PR 컨벤션
+
+# PR 제목은 [에픽 키] 작업 제목, 커밋은 [키-번호 | 파트] 종류: 한 일 형식이다.
+# PR을 열 때 제목이 형식에 맞지 않으면 첫 커밋 메시지로 제목을 만들고,
+# 제목과 커밋 메시지가 형식에 맞는지 검사한다.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  convention:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const TYPES = "feat|fix|refactor|style|docs|chore|test";
+            // [INFRA-002 | BE] feat: 다이어리 생성 API
+            const COMMIT_WITH_TICKET = new RegExp(`^\\[([A-Z]+)-\\d{3} \\| (FE|BE|DB|OPS|공통)\\] (${TYPES}): (\\S.*)$`);
+            // 작업에 속하지 않는 변경: docs: PR 템플릿 추가
+            const COMMIT_WITHOUT_TICKET = new RegExp(`^(${TYPES}): (\\S.*)$`);
+            // [INFRA] 다이어리 생성 API
+            const TITLE = /^\[[A-Z]+\] \S/;
+
+            const isValidCommit = (s) => COMMIT_WITH_TICKET.test(s) || COMMIT_WITHOUT_TICKET.test(s);
+            // 커밋 메시지에서 PR 제목을 만든다. 에픽을 알 수 없으면 null.
+            const titleFrom = (subject) => {
+              let m = subject.match(COMMIT_WITH_TICKET);
+              if (m) return `[${m[1]}] ${m[4]}`;
+              m = subject.match(COMMIT_WITHOUT_TICKET);
+              if (m && m[1] === "docs") return `[DOCS] ${m[2]}`;
+              return null;
+            };
+
+            const pr = context.payload.pull_request;
+            const { owner, repo } = context.repo;
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              owner, repo, pull_number: pr.number, per_page: 100,
+            });
+            // main을 받아오며 생긴 병합 커밋은 검사하지 않는다.
+            const subjects = commits
+              .filter((c) => c.parents.length === 1)
+              .map((c) => c.commit.message.split("\n")[0]);
+
+            let title = pr.title;
+            if (context.payload.action === "opened" && !TITLE.test(title) && subjects.length > 0) {
+              const generated = titleFrom(subjects[0]);
+              if (generated) {
+                await github.rest.pulls.update({ owner, repo, pull_number: pr.number, title: generated });
+                core.notice(`PR 제목을 첫 커밋 메시지로 만들었다: ${generated}`);
+                title = generated;
+              }
+            }
+
+            const problems = [];
+            if (!TITLE.test(title)) {
+              problems.push(`PR 제목 "${title}": [에픽 키] 작업 제목 형식이어야 한다. 예) [INFRA] 다이어리 생성 API`);
+            }
+            for (const s of subjects) {
+              if (!isValidCommit(s)) {
+                problems.push(`커밋 "${s}": [키-번호 | 파트] 종류: 한 일, 또는 작업 밖의 변경은 종류: 한 일 형식이어야 한다.`);
+              }
+            }
+            if (problems.length > 0) core.setFailed(problems.join("\n"));

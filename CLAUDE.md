@@ -62,6 +62,8 @@ UI 라이브러리와 상태 관리 라이브러리는 필요해질 때 사용�
 
 커밋하기 전에 `web/`에서 `npm run lint`와 `npm run build`를 통과시킨다.
 
+PR을 열면 GitHub Actions(`.github/workflows/pr-convention.yml`)가 PR 제목과 커밋 메시지를 아래 작업 방식의 형식으로 검사한다. 열 때 제목이 형식에 맞지 않으면 첫 커밋 메시지로 제목을 만든다(`[INFRA-002 | BE] feat: 다이어리 생성 API` → `[INFRA] 다이어리 생성 API`). 작업 번호가 없는 `docs:` 커밋은 `[DOCS]`가 되고, 그 밖의 번호 없는 커밋은 제목을 직접 정한다.
+
 ## 작업 방식
 
 작업은 노션 백로그에서 `[키-번호 | 파트] 작업명`으로 관리한다. 파트는 FE, BE, DB, OPS, 공통.
